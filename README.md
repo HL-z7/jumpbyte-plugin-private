@@ -2,7 +2,7 @@
   <img src="./img/jumpbyte.png" width="112" alt="JumpByte">
 </p>
 
-<h1 align="center">JumpByte · 抖音适配器（公开版）</h1>
+<h1 align="center">JumpByte · 抖音适配器</h1>
 
 <p align="center">多账号扫码 · 私信与群聊 · 插件限制 · 每日续火</p>
 
