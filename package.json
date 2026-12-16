@@ -1,0 +1,19 @@
+{
+  "name": "jumpbyte-plugin",
+  "version": "1.0.0",
+  "description": "TRSS-Yunzai 抖音适配器：自动托管 jumpbyte-bot 网关，把抖音私信 / 群聊接入 Yunzai 事件体系",
+  "type": "module",
+  "main": "index.js",
+  "author": "H (https://hlz7.com)",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/HL-z7/jumpbyte-plugin-private",
+  "keywords": [
+    "TRSS-Yunzai",
+    "Yunzai",
+    "adapter",
+    "适配器",
+    "douyin",
+    "抖音",
+    "jumpbyte"
+  ]
+}

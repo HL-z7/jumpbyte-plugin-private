@@ -1,0 +1,1149 @@
+*{box-sizing:border-box}
+:root,[theme-mode="dark"]{
+  color-scheme:dark;
+  /* 抖音网页版 (www.douyin.com / Semi Design Dark) 官方设计 Token */
+  --color-bg-b0:#161823;
+  --color-bg-b1:#252632;
+  --color-bg-b2:#2e303d;
+  --color-bg-b3:#363745;
+  --color-primary:#fe2c55;
+  --color-primary-hover:#f1224b;
+  --color-primary-soft:rgba(254,44,85,.15);
+  --color-cyan:#25f4ee;
+  --color-gold:#face15;
+  --color-mint:#00e5a3;
+  --color-warn:#ff9b26;
+  --color-text-t0:#ffffff;
+  --color-text-t1:rgba(255,255,255,.9);
+  --color-text-t2:rgba(255,255,255,.75);
+  --color-text-t3:rgba(255,255,255,.5);
+  --color-text-t4:rgba(255,255,255,.34);
+  --color-line-l1:rgba(255,255,255,.16);
+  --color-line-l2:rgba(255,255,255,.08);
+  --color-line-l3:rgba(255,255,255,.04);
+  --color-fill-hover:rgba(255,255,255,.06);
+  --color-fill-active:rgba(255,255,255,.1);
+  /* 兼容内部简写变量 */
+  --bg:var(--color-bg-b0);
+  --side:var(--color-bg-b0);
+  --box:var(--color-bg-b1);
+  --line:var(--color-line-l2);
+  --soft:var(--color-bg-b2);
+  --fg:var(--color-text-t1);
+  --dim:var(--color-text-t3);
+  --red:var(--color-primary);
+  --mint:var(--color-mint);
+  font:14px/1.55 "PingFang SC","DFPKingGothicGB-Regular","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+body{margin:0;background:var(--bg);color:var(--fg)}
+::selection{background:rgba(254,44,85,.35);color:#fff}
+button,input,textarea,select{font:inherit;color:inherit;border:0}
+button,.row,.line,.between,.brand,.crumb,footer,header,.tab,.tabs,.search,.modes,.threadhead,.composer,.pill,.sticker,.filters,.dy-top-actions{display:flex;align-items:center;gap:8px}
+
+/* 抖音官方按钮体系 (Semi Button) */
+button{
+  cursor:pointer;
+  background:rgba(255,255,255,.08);
+  color:var(--color-text-t1);
+  padding:8px 16px;
+  min-height:36px;
+  border-radius:8px;
+  justify-content:center;
+  gap:6px;
+  font-weight:500;
+  transition:background .15s ease,color .15s ease,transform .12s ease,opacity .15s ease;
+  white-space:nowrap;
+}
+button:hover{background:rgba(255,255,255,.13);color:#fff}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid rgba(254,44,85,.65);outline-offset:2px}
+button.primary{background:var(--color-primary);color:#fff;font-weight:600}
+button.primary:hover:not(:disabled){background:#ff3b61}
+button.primary:active:not(:disabled){background:#d91e43}
+button.dy-sec{background:rgba(255,255,255,.08);color:var(--color-text-t1);font-weight:500}
+button.dy-sec:hover{background:rgba(255,255,255,.14);color:#fff}
+button.ghost,.filters button,.tab{background:transparent;color:var(--color-text-t3);min-height:32px}
+button.ghost:hover,.filters button:hover,.tab:hover{color:var(--color-text-t0);background:var(--color-fill-hover)}
+button.on{color:var(--color-primary);background:var(--color-primary-soft);font-weight:600}
+button.on:hover{background:rgba(254,44,85,.22);color:#ff5477}
+
+/* 矢量图标 */
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+.dy-logo{width:30px;height:30px;display:block;flex:none}
+.flame{height:18px;width:18px;display:block;flex:none}
+
+/* 输入框与表单控件 */
+input,textarea,.search,.composer{
+  border-radius:8px;
+  background:rgba(255,255,255,.06);
+  border:1px solid transparent;
+  width:100%;
+  min-width:0;
+  padding:10px 14px;
+  color:var(--color-text-t0);
+  transition:background .15s,border-color .15s;
+}
+input::placeholder,textarea::placeholder{color:var(--color-text-t4)}
+input:hover,textarea:hover,.search:hover{background:rgba(255,255,255,.09)}
+input:focus,textarea:focus,.search:focus-within{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);outline:none}
+textarea{resize:vertical}
+
+/* 排版层级 */
+h1,h2,h3,p{margin:0}
+h1{font-size:22px;font-weight:600;color:#fff;letter-spacing:-.2px}
+h2{font-size:18px;font-weight:600;color:#fff}
+h3{font-size:15px;font-weight:600;color:#fff}
+p,small,.dim,dt,.cap{color:var(--color-text-t3)}
+small{display:block;font-size:12px;line-height:1.5}
+b{font-weight:500;color:var(--color-text-t1)}
+p{margin:10px 0 18px;line-height:1.7;font-size:13px}
+.grow,.line b,.contact small,.threadhead b{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.between,header,footer{justify-content:space-between}
+.accent{color:var(--color-primary)!important}
+.ok-text{color:var(--color-mint)}
+
+/* 抖音网页版全局骨架：左侧 172px 沉浸导航 + 右侧 60px 顶栏与内容区 */
+.shell{display:grid;grid-template-columns:172px minmax(0,1fr);height:100dvh;background:var(--color-bg-b0)}
+aside{
+  display:flex;
+  flex-direction:column;
+  padding:0 12px 14px;
+  background:var(--color-bg-b0);
+  border-right:1px solid var(--color-line-l3);
+  user-select:none;
+}
+.brand{
+  height:60px;
+  padding:0 8px;
+  gap:8px;
+  flex:none;
+}
+.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px}
+.brand>div{display:flex;align-items:baseline;gap:6px}
+.brand-title{font-size:21px;font-weight:700;color:#fff;letter-spacing:.5px;line-height:1}
+.brand small{
+  font-size:11px;
+  font-weight:500;
+  color:var(--color-text-t3);
+  background:rgba(255,255,255,.07);
+  padding:1px 6px;
+  border-radius:4px;
+  letter-spacing:0;
+}
+nav{display:flex;flex-direction:column;gap:3px;padding-top:6px;overflow-y:auto}
+nav button{
+  justify-content:flex-start;
+  background:transparent;
+  color:var(--color-text-t2);
+  font-size:15px;
+  font-weight:400;
+  height:42px;
+  min-height:42px;
+  padding:0 14px;
+  border-radius:12px;
+  gap:12px;
+}
+nav button .ic{width:20px;height:20px;opacity:.85;transition:opacity .15s,color .15s}
+nav button:hover{background:var(--color-fill-hover);color:#fff}
+nav button:hover .ic{opacity:1}
+nav button.active{
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  font-weight:600;
+}
+nav button.active .ic{color:var(--color-primary);opacity:1}
+.nav-sep{display:block;height:1px;background:var(--color-line-l2);margin:8px 12px;flex:none}
+footer{
+  margin-top:auto;
+  color:var(--color-text-t4);
+  font-size:12px;
+  border-top:1px solid var(--color-line-l3);
+  padding:10px 8px 0;
+}
+footer button{margin-left:auto;padding:6px;min-height:30px}
+
+/* 右侧主舞台与 60px 抖音官方顶栏 */
+.main{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--color-bg-b0)}
+header{
+  height:60px;
+  padding:0 24px;
+  background:rgba(22,24,35,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--color-line-l3);
+  flex:none;
+  z-index:10;
+}
+.dy-top-bar{display:flex;align-items:center;min-width:0;flex:1;max-width:420px}
+.dy-searchbar{
+  height:40px;
+  min-height:40px;
+  width:100%;
+  padding:0 4px 0 14px;
+  border-radius:12px;
+  background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.12);
+  font-size:14px;
+  font-weight:400;
+  gap:10px;
+  justify-content:flex-start;
+  transition:border-color .15s,background .15s;
+}
+.dy-searchbar:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.35)}
+.dy-searchbar .ic{width:17px;height:17px;color:var(--color-text-t2)}
+.dy-search-ph{
+  flex:1;
+  min-width:0;
+  text-align:left;
+  color:var(--color-text-t3);
+  font-size:13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.dy-search-btn{
+  position:relative;
+  padding:0 14px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--color-text-t1);
+}
+.dy-search-btn::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:1px;
+  height:14px;
+  background:rgba(255,255,255,.14);
+}
+.dy-searchbar:hover .dy-search-btn{color:#fff}
+
+/* 顶栏右侧抖音图标工具组 */
+.dy-top-actions{gap:4px}
+.dy-act{
+  flex-direction:column;
+  gap:2px;
+  padding:4px 10px;
+  min-height:44px;
+  height:44px;
+  border-radius:8px;
+  background:transparent;
+  color:var(--color-text-t2);
+  font-size:11px;
+  font-weight:400;
+  line-height:1.1;
+}
+.dy-act .ic{width:19px;height:19px}
+.dy-act:hover,.dy-act.on{background:var(--color-fill-hover);color:#fff}
+.dy-act.on .ic{color:var(--color-primary)}
+.dy-me{
+  padding:2px;
+  min-height:0;
+  border-radius:50%;
+  background:transparent;
+  margin-left:4px;
+  border:1.5px solid rgba(255,255,255,.16);
+}
+.dy-me:hover{border-color:var(--color-primary);background:transparent}
+.dy-me .avatar{width:30px;height:30px;font-size:13px}
+
+/* 状态胶囊标签 */
+.pill{
+  font-size:12px;
+  gap:5px;
+  width:max-content;
+  padding:2px 10px;
+  height:24px;
+  border-radius:999px;
+  color:var(--color-text-t2);
+  background:rgba(255,255,255,.07);
+  white-space:nowrap;
+  font-weight:500;
+}
+.pill i{height:6px;width:6px;background:currentColor;border-radius:50%}
+.ok{color:var(--color-mint);background:rgba(0,229,163,.12)}
+.warn{color:var(--color-warn);background:rgba(255,155,38,.14)}
+
+/* 顶部多账号频道胶囊栏 */
+.tabs{
+  padding:8px 24px 10px;
+  overflow-x:auto;
+  flex:none;
+  gap:8px;
+  border-bottom:1px solid var(--color-line-l3);
+}
+.tab{
+  font-size:13px;
+  background:rgba(255,255,255,.05);
+  border:1px solid transparent;
+  padding:4px 12px 4px 5px;
+  height:32px;
+  min-height:32px;
+  border-radius:999px;
+  max-width:240px;
+  overflow:hidden;
+  color:var(--color-text-t2);
+}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab.on{
+  background:rgba(254,44,85,.15);
+  border-color:rgba(254,44,85,.4);
+  color:#fff;
+  font-weight:600;
+}
+.tab.online .avatar{box-shadow:0 0 0 1.5px var(--color-mint)}
+.tab.on .avatar{box-shadow:0 0 0 1.5px var(--color-primary)}
+
+/* 抖音圆形头像 */
+.avatar{
+  position:relative;
+  width:42px;
+  height:42px;
+  flex:none;
+  overflow:hidden;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#fe2c55,#7928ca);
+  color:#fff;
+  font-size:16px;
+  font-weight:600;
+}
+.avatar img{width:100%;height:100%;position:absolute;object-fit:cover;inset:0}
+.avatar.big{width:84px;height:84px;font-size:28px;border:2px solid rgba(255,255,255,.14)}
+.grid .avatar.big{width:54px;height:54px;font-size:20px}
+.tab .avatar{width:22px;height:22px;font-size:11px}
+
+/* 主内容区与卡片 */
+.body{padding:18px 24px 32px;overflow:auto;flex:1}
+.body:not(.chat){max-width:1360px;width:100%;margin:0 auto}
+section,dialog{
+  background:var(--color-bg-b1);
+  border-radius:12px;
+  border:1px solid var(--color-line-l2);
+  padding:20px;
+  min-width:0;
+}
+
+/* 抖音个人主页式总览头部 (www.douyin.com/user/self) */
+.hero.dy-profile{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:26px 28px;
+  border-radius:16px;
+  background:
+    radial-gradient(circle at 92% -10%,rgba(254,44,85,.2),transparent 42%),
+    radial-gradient(circle at 75% 125%,rgba(37,244,238,.09),transparent 40%),
+    linear-gradient(180deg,#252634 0%,#1c1e2a 100%);
+  border:1px solid rgba(255,255,255,.08);
+}
+.dy-profile-main{display:flex;align-items:center;gap:22px;min-width:0;flex:1}
+.dy-profile-info{min-width:0;flex:1}
+.dy-name-row{gap:10px;flex-wrap:wrap}
+.dy-name-row h2{font-size:22px;font-weight:600;letter-spacing:-.2px}
+.dy-counts{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  margin:10px 0;
+  color:var(--color-text-t3);
+  font-size:13px;
+}
+.dy-counts strong{
+  color:#fff;
+  font-size:16px;
+  font-weight:600;
+  margin-left:4px;
+  font-variant-numeric:tabular-nums;
+}
+.dy-counts i{width:1px;height:12px;background:rgba(255,255,255,.12)}
+.dy-bio-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  font-size:12px;
+  color:var(--color-text-t3);
+}
+.dy-profile-btns{display:flex;align-items:center;gap:10px;flex:none}
+.dy-profile-btns button{height:38px;padding:0 18px;border-radius:8px}
+
+/* 抖音个人主页下划线标签栏 (作品 / 喜欢 / 收藏 样式) */
+.dy-subtabs{
+  display:flex;
+  align-items:center;
+  gap:28px;
+  margin-top:16px;
+  padding:0 4px;
+  border-bottom:1px solid var(--color-line-l2);
+  overflow-x:auto;
+}
+.dy-subtabs button{
+  position:relative;
+  background:transparent;
+  border-radius:0;
+  padding:12px 2px;
+  min-height:0;
+  font-size:15px;
+  font-weight:500;
+  color:var(--color-text-t3);
+  gap:4px;
+}
+.dy-subtabs button span{font-size:13px;font-variant-numeric:tabular-nums;color:inherit}
+.dy-subtabs button:hover{background:transparent;color:var(--color-text-t1)}
+.dy-subtabs button.on{color:#fff;font-weight:600;background:transparent}
+.dy-subtabs button.on::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-1px;
+  height:3px;
+  border-radius:2px;
+  background:var(--color-primary);
+}
+
+/* 数据指标与网格 */
+.stats,.duo,.grid,.work,.workspace{display:grid;gap:14px}
+.stats,.duo,.grid{margin-top:14px}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stats section{
+  display:grid;
+  grid-template-columns:1fr auto;
+  color:var(--color-text-t3);
+  gap:6px;
+  padding:18px 20px;
+  transition:border-color .15s,background .15s;
+}
+.stats section:hover{border-color:rgba(255,255,255,.14);background:#282a37}
+.stats strong{font-size:26px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.stats svg{
+  grid-column:2;
+  grid-row:1/3;
+  align-self:center;
+  width:42px;
+  height:42px;
+  background:rgba(254,44,85,.13);
+  color:var(--color-primary);
+  padding:10px;
+  border-radius:10px;
+}
+.stats section:nth-child(2) svg{color:var(--color-cyan);background:rgba(37,244,238,.11)}
+.stats section:nth-child(3) svg{color:#ff8a2b;background:rgba(255,138,43,.13)}
+.stats section:last-child svg{color:var(--color-mint);background:rgba(0,229,163,.12)}
+.duo{grid-template-columns:1.35fr 1fr}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+
+/* 状态键值列表与抖音红进度条 */
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;margin:18px 0 14px;align-items:center;font-size:13px}
+dd{margin:0;text-align:right;color:var(--color-text-t1)}
+dd .pill{margin-left:auto}
+progress{
+  appearance:none;
+  -webkit-appearance:none;
+  width:100%;
+  height:6px;
+  border:0;
+  border-radius:999px;
+  overflow:hidden;
+  background:rgba(255,255,255,.08);
+}
+progress::-webkit-progress-bar{background:rgba(255,255,255,.08);border-radius:999px}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#fe2c55,#ff6482);border-radius:999px}
+progress::-moz-progress-bar{background:var(--color-primary);border-radius:999px}
+.grid progress{margin-bottom:18px}
+
+/* 执行记录行与空状态 */
+.records .row{border-bottom:1px solid var(--color-line-l3);padding:12px 0}
+.records .row:last-child{border:0}
+.dy-empty-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px}
+.empty{text-align:center;margin:auto;padding:56px 20px;color:var(--color-text-t3)}
+.empty svg{width:40px;height:40px;margin-bottom:12px;opacity:.45;color:var(--color-text-t2)}
+.empty h3{margin-bottom:6px;color:var(--color-text-t1);font-size:16px}
+
+/* 自动续火配置工作区 */
+.work{grid-template-columns:minmax(310px,.88fr) minmax(360px,1.2fr);min-height:100%}
+.plan{align-self:start}
+.field{display:block;margin:18px 0 8px;font-weight:500;color:var(--color-text-t1);font-size:13px}
+.field small{display:inline;margin-left:6px;font-weight:400}
+.field input,.plan>small{margin-top:8px}
+
+/* 抖音 Semi Switch 开关 */
+.switch{position:relative;display:inline-flex;align-items:center}
+.switch input{width:100%;height:100%;margin:0;position:absolute;cursor:pointer;opacity:0;z-index:1}
+.switch span{
+  display:block;
+  padding:3px;
+  width:44px;
+  height:24px;
+  border-radius:999px;
+  background:rgba(255,255,255,.18);
+  transition:background .2s ease;
+}
+.switch span:after{
+  content:"";
+  display:block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 2px 4px rgba(0,0,0,.3);
+  transition:transform .2s cubic-bezier(.4,0,.2,1);
+}
+.switch input:checked+span{background:var(--color-primary)}
+.switch input:checked+span:after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:2px solid var(--color-primary);outline-offset:2px}
+
+.plan button{flex:1}
+.modes{
+  margin-bottom:12px;
+  background:rgba(255,255,255,.05);
+  padding:4px;
+  border-radius:10px;
+  gap:4px;
+}
+.modes button{background:transparent;color:var(--color-text-t3);border-radius:7px;min-height:34px}
+.modes button.on{background:var(--color-bg-b3);color:#fff}
+.modes button.on .ic{color:var(--color-primary)}
+.sticker{
+  padding:14px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--color-line-l2);
+  border-radius:10px;
+  gap:12px;
+}
+.sticker svg{width:42px;height:46px}
+.emoji-config{margin-top:12px;min-width:0;overflow-wrap:anywhere}
+.emoji-config small{margin-top:6px}
+.notice{
+  color:var(--color-text-t2);
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  margin:18px 0;
+  padding:10px 12px;
+  border-radius:8px;
+  background:rgba(255,255,255,.04);
+  font-size:12px;
+}
+.notice svg{color:var(--color-cyan);margin-top:1px}
+
+/* 联系人列表与筛选器 */
+.list{display:flex;flex-direction:column;min-height:0;gap:10px;padding:16px}
+.work .list{height:calc(100dvh - 156px);min-height:500px}
+.search{color:var(--color-text-t3);padding:0 12px;height:38px;border-radius:8px}
+.search input,.composer textarea{background:transparent;border:0;padding:8px 0;color:#fff;outline:none}
+.search input:hover,.search input:focus,.composer textarea:hover,.composer textarea:focus{background:transparent;border:0}
+.filters{gap:4px}
+.filters button{padding:5px 11px;font-size:13px;border-radius:6px;min-height:30px}
+.contacts{overflow:auto;flex:1;display:flex;flex-direction:column;gap:4px}
+.contact{
+  flex:none;
+  width:100%;
+  text-align:left;
+  padding:10px 12px;
+  border-radius:10px;
+  background:transparent;
+  gap:12px;
+  font-weight:400;
+}
+.contact:hover{background:rgba(255,255,255,.04)}
+.contact .line{gap:6px}
+.line b{flex:0 1 auto;color:#fff;font-size:14px}
+.contact small{margin-top:2px;color:var(--color-text-t3)}
+.contact>small{flex:none;font-size:11px;color:var(--color-text-t4)}
+em{
+  font-style:normal;
+  font-size:11px;
+  color:var(--color-text-t3);
+  border-radius:4px;
+  padding:1px 6px;
+  background:rgba(255,255,255,.06);
+}
+.dy-rel{
+  font-size:11px;
+  font-weight:500;
+  padding:1px 6px;
+  border-radius:4px;
+  background:rgba(255,255,255,.06);
+  flex:none;
+}
+.box{
+  width:18px;
+  height:18px;
+  border:1.5px solid rgba(255,255,255,.28);
+  border-radius:5px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  transition:background .15s,border-color .15s;
+}
+.box.checked{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.box .ic{width:13px;height:13px;stroke-width:3}
+
+/* =========================================================
+   抖音官方网页版私信界面 (www.douyin.com IM Window)
+   ========================================================= */
+.body.chat{padding:0;max-width:none}
+.workspace{
+  height:100%;
+  grid-template-columns:clamp(290px,28%,350px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  gap:0;
+}
+.workspace .list{
+  background:#191b27;
+  border:0;
+  border-right:1px solid var(--color-line-l2);
+  border-radius:0;
+  padding:14px 10px;
+}
+.workspace .search{background:rgba(255,255,255,.06);border-radius:8px}
+.contact.selected{background:rgba(255,255,255,.09)}
+.thread{display:flex;flex-direction:column;min-width:0;background:var(--color-bg-b0)}
+.threadhead{
+  min-height:60px;
+  padding:10px 20px;
+  background:rgba(22,24,35,.95);
+  border-bottom:1px solid var(--color-line-l2);
+}
+.threadhead b{font-size:15px;font-weight:600;color:#fff}
+.threadhead button{font-size:13px;min-height:32px;padding:6px 12px}
+
+#history{
+  flex:1;
+  overflow:auto;
+  padding:16px 24px;
+  scrollbar-gutter:stable;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.older{margin:4px auto 8px;font-size:12px}
+.stamp{text-align:center;font-size:12px;color:var(--color-text-t4);margin:12px 0 4px}
+.bubble{display:flex;gap:10px;align-items:flex-start}
+.bubble.mine{flex-direction:row-reverse}
+.bubble .avatar{width:36px;height:36px;font-size:14px}
+/* 对方发来的消息气泡：抖音深灰 #252632 */
+.bubble>div{
+  max-width:72%;
+  background:var(--color-bg-b1);
+  color:var(--color-text-t1);
+  border-radius:4px 12px 12px 12px;
+  padding:10px 14px;
+  font-size:14px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+/* 本人发出的消息气泡：抖音官方红 #FE2C55 */
+.bubble.mine>div{
+  background:var(--color-primary);
+  color:#fff;
+  border-radius:12px 4px 12px 12px;
+}
+.preview{max-width:70%;max-height:46vh;border-radius:12px;object-fit:contain;background:#0e0f17}
+.st{width:112px;max-height:180px;object-fit:contain;border-radius:8px}
+audio{width:min(75%,320px);height:40px}
+
+/* 抖音私信底部输入栏 */
+.composebox{position:relative;margin:4px 20px 16px;padding-top:4px;border-top:1px solid var(--color-line-l3)}
+.composebox .composer{margin:0}
+.tools{display:flex;flex-wrap:wrap;align-items:center;padding:2px 0 6px;gap:2px}
+.tools button{padding:5px 10px;min-height:30px;font-size:13px;border-radius:6px;color:var(--color-text-t2)}
+.tools button:hover{color:#fff;background:var(--color-fill-hover)}
+.tools button:last-child{margin-left:auto}
+.composer{
+  width:auto;
+  background:var(--color-bg-b1);
+  border:1px solid var(--color-line-l2);
+  border-radius:12px;
+  padding:5px 6px 5px 14px;
+  gap:8px;
+}
+.composer:focus-within{border-color:rgba(255,255,255,.22);background:#2a2c39}
+.composer textarea{resize:none;font-size:14px;line-height:1.5}
+.composer button.round{
+  width:34px;
+  height:34px;
+  min-height:34px;
+  padding:0;
+  border-radius:50%;
+  flex:none;
+}
+.composer button.round .ic{width:16px;height:16px}
+.round{border-radius:50%}
+
+/* 抖音 Semi Toast 顶部悬浮轻提示 */
+#toast{
+  position:fixed;
+  z-index:80;
+  top:72px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:10px 20px;
+  border-radius:8px;
+  background:var(--color-bg-b3);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 12px 36px rgba(0,0,0,.55);
+  color:#fff;
+  font-size:14px;
+  font-weight:500;
+  max-width:90%;
+  width:max-content;
+}
+
+/* =========================================================
+   抖音官方登录页与模态弹窗 (www.douyin.com Login Modal)
+   ========================================================= */
+.login{
+  min-height:100dvh;
+  background:
+    radial-gradient(circle at 75% 18%,rgba(254,44,85,.16),transparent 42%),
+    radial-gradient(circle at 22% 82%,rgba(37,244,238,.1),transparent 42%),
+    var(--color-bg-b0);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:76px 20px 32px;
+  position:relative;
+}
+.dy-guest-top{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:60px;
+  padding:0 28px;
+  background:rgba(22,24,35,.85);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--color-line-l3);
+}
+.login section,dialog{
+  padding:28px 30px;
+  width:min(416px,92vw);
+  color:var(--fg);
+  background:var(--color-bg-b1);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:16px;
+  box-shadow:0 24px 80px rgba(0,0,0,.65);
+}
+.dy-loading{text-align:center;display:grid;place-items:center;gap:10px;padding:40px 30px!important}
+.dy-loading .dy-logo{width:44px;height:44px;margin-bottom:4px}
+.dy-login-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.dy-login-head .dy-logo{width:38px;height:38px}
+.dy-login-head h1{font-size:20px;margin-bottom:2px}
+.dy-login-tabs{
+  display:flex;
+  border-bottom:1px solid var(--color-line-l2);
+  margin-bottom:14px;
+}
+.dy-login-tabs span{
+  position:relative;
+  padding:8px 2px 10px;
+  font-size:15px;
+  font-weight:600;
+  color:#fff;
+}
+.dy-login-tabs span.on::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-1px;
+  height:3px;
+  border-radius:2px;
+  background:var(--color-primary);
+}
+.dy-input-wrap input{
+  height:44px;
+  border-radius:10px;
+  background:rgba(255,255,255,.07);
+  padding:0 14px;
+  font-size:14px;
+}
+.login button.primary{
+  width:100%;
+  height:44px;
+  margin:16px 0 14px;
+  border-radius:10px;
+  font-size:15px;
+}
+.dy-login-foot{text-align:center;color:var(--color-text-t4)}
+
+dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(4px)}
+dialog form{justify-content:flex-end;gap:10px;margin-top:18px}
+dialog form button{min-width:84px;height:36px}
+.dy-modal-head{margin-bottom:8px}
+.dy-modal-head .dy-logo{width:28px;height:28px}
+.dy-close-x{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%}
+.mobile{display:none}
+
+/* 滚动条 */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.26)}
+
+/* 抖音网页版授权与内置浏览器弹窗 */
+.webstate{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--color-line-l2);
+  border-radius:10px;
+  padding:14px;
+  margin:14px 0 16px;
+}
+.webstate small{margin:6px 0 12px}
+.webstate button{padding:7px 12px;min-height:32px;font-size:13px}
+dialog.browser{width:min(960px,96vw);padding:20px 22px;max-height:95dvh}
+.browser p{margin:8px 0;font-size:13px}
+.webbar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  font-size:12px;
+  color:var(--color-mint);
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--color-line-l2);
+  border-radius:8px;
+  padding:7px 12px;
+  margin-bottom:8px;
+}
+#phase{margin-left:auto;color:var(--fg)}
+.webview{
+  position:relative;
+  max-height:60dvh;
+  min-height:120px;
+  overflow:auto;
+  background:#0f1018;
+  border:1px solid var(--color-line-l2);
+  border-radius:10px;
+  margin:6px 0 12px;
+}
+.webview img{width:100%;touch-action:none;user-select:none;cursor:pointer;vertical-align:middle}
+.webview.zoom img{width:1120px;touch-action:pan-x pan-y}
+.webview.zoom{padding:16px}
+.browser .between small{overflow-wrap:anywhere}
+
+/* 私信会话分段栏、火花状态与分享作品卡片 */
+.kinds{
+  background:rgba(255,255,255,.05);
+  border-radius:8px;
+  padding:3px;
+  gap:3px;
+}
+.kinds button{flex:1;font-weight:500;border-radius:6px;min-height:32px;color:var(--color-text-t3)}
+.kinds button.on{background:var(--color-bg-b3);color:#fff;font-weight:600}
+.kinds span{
+  font-size:11px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+  padding:0 6px;
+  font-variant-numeric:tabular-nums;
+}
+.kinds .on span{color:#fff;background:var(--color-primary)}
+.readonly{text-align:center;padding:14px;border-top:1px solid var(--color-line-l2)}
+.author{margin:0 0 2px 46px;color:var(--color-text-t3)}
+#flameDetails{color:var(--color-gold);overflow-wrap:anywhere}
+.peer-info{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+  justify-content:space-between;
+  padding:5px 20px;
+  background:rgba(255,255,255,.025);
+  border-bottom:1px solid var(--color-line-l3);
+  color:var(--color-text-t3);
+  font-size:12px;
+}
+.peer-info button{font-size:12px;padding:4px 8px;min-height:26px;gap:4px}
+.days{font-size:12px;color:#ff8a2b;white-space:nowrap;font-weight:500}
+.fire-2,.fire-4{filter:grayscale(1);color:var(--color-text-t4)}
+.fire-3{color:#c98bff}
+
+dialog p{overflow-wrap:anywhere;white-space:pre-wrap;max-height:30dvh;overflow:auto}
+.attachment{display:block;width:100%;max-height:45dvh;object-fit:contain;margin:0 auto 16px;border-radius:10px;background:#11121a}
+.thumb{
+  position:relative;
+  overflow:hidden;
+  width:min(192px,65%);
+  height:188px;
+  background:linear-gradient(150deg,#2e3040,#1f212d);
+  border:1px solid var(--color-line-l2);
+  border-radius:12px;
+  padding:0;
+}
+.thumb.video{height:240px;width:min(166px,62%)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb span,.workcard span{display:flex;align-items:center;gap:5px;font-size:12px}
+.thumb span{
+  position:absolute;
+  bottom:10px;
+  left:10px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(22,24,35,.76);
+  backdrop-filter:blur(6px);
+  color:#fff;
+}
+.thumb:disabled span{opacity:0}
+.thumb:disabled:after{
+  content:"加载中…";
+  position:absolute;
+  background:rgba(22,24,35,.82);
+  border-radius:999px;
+  padding:5px 12px;
+  font-size:12px;
+}
+.thumb.video .ic,.workcard .ic{fill:currentColor}
+.workcard{
+  padding:10px;
+  max-width:min(260px,74%);
+  color:#fff;
+  background:var(--color-bg-b1);
+  border:1px solid var(--color-line-l2);
+  border-radius:12px;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+  transition:border-color .15s,background .15s;
+}
+.workcard:hover{border-color:rgba(255,255,255,.18);background:#2b2d3b}
+.workcard img{display:block;width:100%;max-height:236px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+.workcard span{color:var(--color-primary);font-weight:600;margin-bottom:4px}
+
+.filters.names{flex-wrap:wrap}
+.names button:last-child{margin-left:auto;color:var(--color-cyan)}
+
+/* 抖音扫码网关弹窗 */
+.controls{flex-wrap:wrap}
+.gatewayLogin .scan{
+  display:grid;
+  place-items:center;
+  min-height:232px;
+  border-radius:12px;
+  background:#1b1d28;
+  border:1px solid var(--color-line-l2);
+  margin:12px 0 16px;
+  color:var(--color-text-t3);
+  padding:16px;
+}
+.gatewayLogin img{
+  width:min(216px,100%);
+  background:#fff;
+  padding:12px;
+  image-rendering:pixelated;
+  border-radius:12px;
+  box-shadow:0 8px 28px rgba(0,0,0,.4);
+}
+.gatewayLogin .tip{font-size:12px;color:var(--color-text-t3)}
+.gatewayLogin .cancel{width:100%;margin-top:4px}
+.gatewayLogin [hidden],.sample[hidden]{display:none}
+.gatewayLogin .sms{margin:16px 0 0}
+.sms .row{margin:8px 0}
+.sms small{color:var(--color-warn)}
+.sms input{font-size:16px;letter-spacing:2px}
+.gatewayLogin #loginPhase{color:var(--color-mint)}
+
+/* 账号管理页与续火配置附加项 */
+.accountbar{position:sticky;top:-18px;z-index:2;background:var(--color-bg-b0);padding:8px 0 10px}
+.timing,.timing label{display:flex;gap:7px;align-items:center}
+.timing{flex-wrap:wrap;justify-content:space-between;margin-top:10px;color:var(--color-text-t2);font-size:13px}
+.timing input[type=number]{width:70px;padding:6px 10px;text-align:center}
+.timing input[type=checkbox]{width:16px;height:16px;accent-color:var(--color-primary)}
+.insert{gap:6px;margin:8px 0 10px;flex-wrap:wrap}
+.insert button{padding:5px 10px;min-height:28px;font-size:12px;border-radius:6px}
+.sample{
+  margin:12px 0;
+  color:var(--color-text-t1);
+  border-left:3px solid var(--color-primary);
+  background:rgba(255,255,255,.05);
+  padding:12px;
+  border-radius:6px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.reports,.lastReport{
+  margin-top:16px;
+  padding:14px;
+  border:1px solid var(--color-line-l2);
+  border-radius:10px;
+  background:rgba(255,255,255,.03);
+}
+.reports small,.lastReport small{margin-top:6px}
+.reports .between>label:first-child{font-size:14px;font-weight:600;color:#fff}
+#pushOptions>label{display:block;margin-top:12px;font-size:13px;color:var(--color-text-t3)}
+#emojiShare,#pushOptions select,#pushUser{
+  display:block;
+  width:100%;
+  margin-top:6px;
+  border-radius:8px;
+  border:1px solid var(--color-line-l2);
+  background:var(--color-bg-b0);
+  padding:9px 12px;
+  color:var(--color-text-t1);
+  font:inherit;
+}
+#emojiShare,#pushOptions select{overflow:hidden;text-overflow:ellipsis}
+.plan,.reports{min-width:0}
+
+/* 抖音私信表情抽屉 */
+.tools [aria-expanded=true],.st-save:hover{color:var(--color-primary);background:var(--color-primary-soft)}
+.bubble[data-sticker] :is(.st,.preview,.thumb,.thumb *){-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none;touch-action:pan-y}
+.bubble[data-sticker] .preview{max-width:calc(100% - 100px)}
+.st-save{padding:6px;min-height:28px;align-self:center;flex:none}
+#stickerDrawer{
+  position:absolute;
+  bottom:calc(100% + 6px);
+  left:0;
+  width:min(460px,100%);
+  padding:12px 14px;
+  background:var(--color-bg-b1);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  box-shadow:0 16px 48px rgba(0,0,0,.65);
+  z-index:20;
+  max-height:min(44dvh,395px);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#stickerDrawer .row{gap:4px}
+#stickerDrawer .between{gap:4px;margin-bottom:8px}
+#stickerDrawer .between button{font-size:13px;padding:5px 10px;min-height:30px;border-radius:6px}
+#stickerDrawer .between .ic{width:15px;height:15px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.st-tile{position:relative;min-width:0}
+.st-tile>button:first-child{
+  aspect-ratio:1;
+  width:100%;
+  padding:8px;
+  border-radius:8px;
+  background:rgba(255,255,255,.04);
+  overflow:hidden;
+}
+.st-tile>button:first-child:hover{background:rgba(255,255,255,.1)}
+.st-tile img{width:100%;height:100%;object-fit:contain;min-width:0;font-size:11px}
+.st-edit{
+  position:absolute;
+  right:2px;
+  top:2px;
+  min-height:22px;
+  border-radius:6px;
+  background:rgba(22,24,35,.78);
+  color:#fff;
+  padding:4px;
+}
+.st-edit .ic{width:13px;height:13px}
+.st-edit:hover{background:var(--color-primary)}
+.st-blank{text-align:center;color:var(--color-text-t3);padding:26px 6px;font-size:13px}
+.st-confirm{display:block;width:145px;height:145px;object-fit:contain;margin:0 auto 16px;border-radius:10px}
+
+/* =========================================================
+   响应式布局：平板窄侧栏 (<=1030px) 与抖音移动端底栏 (<=780px)
+   ========================================================= */
+@media(max-width:1030px){
+  .shell{grid-template-columns:76px minmax(0,1fr)}
+  aside{align-items:center;padding:0 6px 12px}
+  .brand>div,footer span{display:none}
+  .login .brand>div{display:flex}
+  nav{width:100%}
+  nav button{flex-direction:column;justify-content:center;padding:8px 4px;height:auto;min-height:54px;font-size:11px;gap:4px;border-radius:10px}
+  .nav-sep{margin:6px 8px}
+  footer{justify-content:center;width:100%;padding:10px 0 0}
+  footer button{margin:0}
+  .stats section{padding:14px}
+  .stats svg{width:36px;height:36px;padding:8px}
+  .main .body:not(.chat){padding:14px 16px 24px}
+  .plan{padding:16px}
+}
+@media(max-width:850px){
+}
+@media(max-width:780px){
+  .shell{display:flex;flex-direction:column-reverse}
+  .main{flex:1}
+  /* 抖音 App 底部纯黑导航栏 */
+  aside{
+    display:block;
+    border:0;
+    background:#12131c;
+    border-top:1px solid var(--color-line-l2);
+    padding:4px 4px max(4px,env(safe-area-inset-bottom));
+  }
+  aside .brand,footer,.nav-sep,.dy-search-btn{display:none}
+  nav{display:flex;flex-direction:row;margin:0;padding:0;gap:0;overflow-x:auto}
+  nav button{flex:1;min-width:48px;min-height:46px;gap:2px;padding:4px 2px;font-size:10px;border-radius:8px}
+  nav button.active{color:#fff;background:transparent}
+  nav button.active .ic{color:var(--color-primary)}
+  header{height:52px;padding:0 12px;gap:8px}
+  .dy-top-bar{max-width:none}
+  .dy-searchbar{height:34px;min-height:34px;padding:0 12px;border-radius:999px;border-width:1px}
+  .dy-act span{display:none}
+  .dy-act{min-height:34px;height:34px;padding:6px}
+  .tabs{padding:7px 12px}
+  .tab{padding:3px 10px 3px 4px;height:28px;min-height:28px;font-size:12px}
+  .mobile{display:flex}
+  .work,.duo,.workspace{grid-template-columns:100%}
+  .workspace:not(.inchat) .thread,.workspace.inchat .list{display:none}
+  .body{padding:12px 12px 20px}
+  section{padding:16px}
+  .hero.dy-profile{flex-direction:column;align-items:flex-start;padding:18px}
+  .dy-profile-main{gap:14px;width:100%}
+  .dy-profile .avatar.big{width:60px;height:60px;font-size:22px}
+  .dy-name-row h2{font-size:18px}
+  .dy-counts{gap:10px;margin:8px 0}
+  .dy-counts strong{font-size:14px}
+  .dy-profile-btns{width:100%}
+  .dy-profile-btns button{flex:1;height:34px}
+  .dy-subtabs{gap:18px;margin-top:12px}
+  .dy-subtabs button{font-size:14px;padding:10px 2px}
+  .stats,.duo,.grid,.work{gap:10px;margin-top:10px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats section{gap:2px;font-size:12px}
+  .stats strong{font-size:20px}
+  .work .list{height:auto;min-height:0}
+  .work .contacts{max-height:64dvh}
+  .threadhead{min-height:52px;padding:8px 12px}
+  .threadhead button{padding:6px 10px}
+  .threadhead small{font-size:11px}
+  .threadhead .avatar{width:34px;height:34px}
+  .peer-info{padding:5px 12px}
+  .composebox{margin:0 10px 10px}
+  .tools{justify-content:space-around;gap:1px}
+  .tools button{padding:6px 4px;font-size:12px;gap:3px}
+  .tools button:last-child{margin-left:0}
+  .tools .ic{width:16px;height:16px}
+  .filters:not(.kinds) button{padding:5px 8px}
+  #history{padding:10px 12px}
+  .list{padding:12px}
+  .contact{padding:9px 8px}
+  .row{gap:6px}
+  #toast{top:60px;font-size:13px;padding:9px 16px}
+}
+@media(max-width:600px){
+  dialog.browser{padding:14px}
+  .browser h2{font-size:16px}
+  .webstate button{font-size:12px}
+  .accountbar{top:-12px}
+  .accountbar h2{font-size:16px}
+  .accountbar button{font-size:13px;padding:7px 12px}
+}
+@media(max-width:480px){
+  .login section,dialog,.gatewayLogin{padding:22px 18px}
+  .gatewayLogin h2{font-size:17px}
+  .controls button{padding:7px 10px}
+  #stickerDrawer{padding:10px}
+  #stickerDrawer .between button{padding:5px 7px;font-size:12px}
+  .st-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tools button{gap:2px;padding:6px 3px}
+  .bubble[data-sticker]{gap:6px}
+}
+@media(max-width:420px){
+  .filters.names button{padding:5px 6px;font-size:12px}
+}
