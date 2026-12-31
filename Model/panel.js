@@ -2,7 +2,7 @@ import { lanOrigin } from "./panel-delivery.js"
 import { flameInfo } from "./flame-info.js"
 import { Stickers } from "./stickers.js"
 import { senders, notifyResult } from "./spark-report.js?qq=1"
-import { InputError as ReportInputError } from "./spark.js?qq=1"
+import { InputError as ReportInputError } from "./spark.js?line=2"
 import { WebError } from "./douyin-page.js"
 import express from "express"
 import { fileURLToPath } from "node:url"
@@ -174,8 +174,9 @@ export function installPanel(app, spark = new Spark(), publicOrigin = "", option
       if (op === "preview") {
         ensure(typeof input.text==="string" && input.text.length<=300)
         const sample=spark.cache.get(id)?.peers.get(peer) || {name:"好友"}
-        const text=await spark.renderText(id,input.text,sample,clock().day)
-        return res.json({text,local:input.text.includes("{一言}") && !!spark.db.lines?.[id]?.local})
+        const preview={}
+        const text=await spark.renderText(id,input.text,sample,clock().day,{...spark.plan(id),...input},preview)
+        return res.json({text,...preview})
       }
       if (op === "media") {
         const {body,mime} = await spark.media(id,peer,input.seq,input.poster===true)

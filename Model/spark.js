@@ -40,18 +40,45 @@ const defaults = { interval:3, catchUp:true, smartSkip:true }
 const fresh = () => ({ ...defaults, enabled: false, time: "08:30", mode: "emoji", text: "", targets: [], rev: 0 })
 const localLines = ["今天也要记得好好吃饭。","愿今天有件让你开心的小事。","忙里偷闲，吹吹风吧。","新的一天，愿你轻松自在。"]
 // 只校验一言素材，不限制用户自定义模板和昵称。
-const validLine = text => typeof text === "string" && text.length <= 96 &&
-  /\p{Script=Han}/u.test(text) &&
-  !/[^\p{Script=Han}\p{P}\p{Nd}\p{Zs}]/u.test(text) && !/[\[\]]/.test(text)
+// 拉丁语与英语共用字母，仅按常见短语和特征词组合识别。
+function latin(t){
+  const words=t.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().match(/[a-z]+/g)||[]
+  if(/\b(carpe diem|veni vidi vici|memento mori|o fortuna|amor fati|ad astra|tempus fugit|cogito ergo sum|lorem ipsum|in vino veritas|alea iacta est)\b/.test(words.join(" ")))return true
+  const markers="velut luna fortuna statu variabilis vita brevis ars longa est omnia vincit amor quod semper non sumus ergo nihil mundi lux veritas mortis aeterna nunc dominus deus vobiscum".split(" ")
+  return new Set(words.filter(w=>markers.includes(w))).size>=2
+}
+const checks={
+  latin, letters:t=>/\p{Script=Latin}/u.test(t),
+  kana:t=>/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(t),
+  korean:t=>/\p{Script=Hangul}/u.test(t),
+  digits:t=>/\p{Nd}/u.test(t),
+  chinese:t=>!/\p{Script=Han}/u.test(t)||/[^\p{Script=Han}\p{P}\p{Nd}\p{Zs}]/u.test(t)
+}
+function lineOptions({lineFilters=["latin"],lineMode="same"}){
+  ensure(["same","each"].includes(lineMode),"一言分配方式无效")
+  ensure(Array.isArray(lineFilters)&&lineFilters.length<=6&&lineFilters.every(k=>typeof k==="string"&&Object.hasOwn(checks,k)),"一言过滤选项无效")
+  return {lineMode,lineFilters:[...new Set(lineFilters)].sort()}
+}
+const validLine=(t,rules)=>typeof t==="string"&&t.length<=96&&/[\p{L}\p{N}]/u.test(t)&&
+  !/[\[\]<>\p{Cc}\p{Cf}]|https?:/iu.test(t)&&!rules.some(k=>checks[k](t))
 
-export async function getLine(day, request=fetch) {
+function uniqueLocal(used){
+  for(const start of ["今天","新的一天","忙碌之余","有空时","闲暇时","休息时","好天气里","此刻","日落前","放松时"])
+    for(const action of ["喝杯茶","听首歌","散散步","看看天空","伸个懒腰","吹吹风","吃点水果","晒晒太阳","歇一会儿","读几页书"])
+      for(const wish of ["愿你开心","祝你顺心","愿你自在","愿你好梦","愿你平安","愿你有好心情","愿你遇见惊喜","愿你一切顺利","祝你好运","愿你笑口常开"]){
+        const text=start+"，"+action+"，"+wish+"。"
+        if(!used.has(text))return {text,local:true}
+      }
+  throw new InputError("今日可用短句已用完")
+}
+export async function getLine(day, request=fetch, rules=["latin"]) {
   try {
     const res = await request("https://v1.hitokoto.cn/?c=i&c=k&max_length=48", {
       signal:AbortSignal.timeout(3500), redirect:"error"
     })
     if (res.ok) {
       const { hitokoto } = await res.json()
-      if (validLine(hitokoto))
+      if (validLine(hitokoto,rules))
         return {text:hitokoto.trim(),local:false}
     }
   } catch {}
@@ -96,24 +123,39 @@ export class Spark {
     return bot
   }
   plan(id) { return this.db.plans[id] || fresh() }
-  async dailyLine(id, day=clock().day) {
+  async dailyLine(id,day=clock().day,peer="",options=this.plan(id)) {
     this.account(id)
-    const saved=this.db.lines?.[id]
-    if (saved?.day===day && validLine(saved.text)) return saved
+    const {lineMode,lineFilters}=lineOptions(options)
+    const policy=JSON.stringify([lineMode,lineFilters])
+    const key=lineMode==="each" && uid(peer) ? String(peer) : "shared"
     this.fetchingLines ??= new Map()
-    if (!this.fetchingLines.has(id)) {
-      const task=getLine(day).then(line=>{
+    // 串行分配，预览与定时任务并发时也不重复取句。
+    const previous=this.fetchingLines.get(id)
+    const task=Promise.resolve(previous).catch(()=>{}).then(async()=>{
+      const saved=this.db.lines?.[id]
+      const bucket=saved?.day===day && saved.policy===policy ? saved : {day,policy,entries:{}}
+      const cached=bucket.entries[key]
+      if(cached && validLine(cached.text,lineFilters))return cached
+      const used=new Set(Object.values(bucket.entries).map(e=>e.text))
+      let line=await getLine(day,fetch,lineFilters)
+      if(!line.local && used.has(line.text))line=await getLine(day,fetch,lineFilters)
+      if(used.has(line.text))line=uniqueLocal(used)
+      const current=lineOptions(this.plan(id))
+      if(policy===JSON.stringify([current.lineMode,current.lineFilters]) && (lineMode==="same"||key!=="shared")){
         this.db.lines ??= {}
-        this.db.lines[id]={day,...line}
+        bucket.entries[key]=line
+        this.db.lines[id]=bucket
         this.save()
-        return this.db.lines[id]
-      }).finally(()=>this.fetchingLines.delete(id))
-      this.fetchingLines.set(id,task)
-    }
-    return this.fetchingLines.get(id)
+      }
+      return line
+    }).finally(()=>{if(this.fetchingLines.get(id)===task)this.fetchingLines.delete(id)})
+    this.fetchingLines.set(id,task)
+    return task
   }
-  async renderText(id, template, peer, day) {
-    const line=template.includes("{一言}") ? (await this.dailyLine(id,day)).text : ""
+  async renderText(id, template, peer, day, options=this.plan(id), preview) {
+    const entry=template.includes("{一言}") ? await this.dailyLine(id,day,peer.id,options) : null
+    if(preview)preview.local=!!entry?.local
+    const line=entry?.text||""
     const vars={"一言":line,"昵称":Array.from(peer.name||peer.id).slice(0,32).join(""),"日期":day}
     const text=template.replace(/\{(一言|昵称|日期)\}/g,(_,name)=>vars[name])
     ensure(text.length<=1500,"替换后的文字过长，请减少占位符")
@@ -228,7 +270,7 @@ export class Spark {
       this.validateMedia(id, input)
     }
     this.db.plans[id] = { rev: old.rev + 1, enabled: input.enabled, time: input.time,
-      mode: input.mode, text: input.text.trim(), interval, catchUp, smartSkip, ...(push && {push}), targets }
+      mode: input.mode, text: input.text.trim(), interval, catchUp, smartSkip, ...lineOptions({...old,...input}), ...(push && {push}), targets }
     try { this.save() } catch (err) { this.db.plans[id]=old; throw err }
   }
   validateMedia(id, plan) {
@@ -293,7 +335,7 @@ export class Spark {
             continue
           }
           this.validateMedia(id,plan)
-          const text=plan.mode==="text" ? await this.renderText(id,plan.text,peer,day) : ""
+          const text=plan.mode==="text" ? await this.renderText(id,plan.text,peer,day,plan) : ""
           if(stopped())break
           this.mark(id,key,day,"待确认")
           let result

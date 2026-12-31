@@ -522,7 +522,13 @@ function fire(a){
    ${btn("mode","原生表情","fire",emoji?"on":"",'data-v="emoji"')}${btn("mode","自定义文字","chat",!emoji?"on":"",'data-v="text"')}</div>
    ${emoji?emojiSettings(a):`<textarea maxlength="300" rows="3" id="text" placeholder="例如：早安，{昵称}！{一言}">${esc(draft.text)}</textarea>
    <div class="insert row">${["一言","昵称","日期"].map(x=>`<button data-act="insert" data-v="${x}">＋${x}</button>`).join("")}<button data-act="preview" class="ghost">预览</button></div>
-   <small>一言每天每个账号取一句，暂不可用时用本地短句。昵称缺失时显示 UID。</small>
+   <div style="margin:12px 0"><b>一言分配</b>
+    <select id="lineMode" aria-label="一言分配"><option value="same">每天所有好友同一句</option><option value="each" ${draft.lineMode==="each"?"selected":""}>每天每位好友不同</option></select>
+    <div style="margin:12px 0 6px"><b>一言过滤</b> · 可多选</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:8px">
+     ${Object.entries({latin:"拉丁语（常见短语）",letters:"拉丁字母（含英文）",kana:"日文假名",korean:"韩文",digits:"数字",chinese:"仅保留中文句子"}).map(([k,v])=>`<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-line-filter="${k}" ${(draft.lineFilters??["latin"]).includes(k)?"checked":""}>${v}</label>`).join("")}
+    </div>
+    <small>仅影响 {一言}。默认按常见短语识别拉丁语，可能漏判。全部取消可关闭语言过滤。按好友分配时，同一好友当天沿用原句。过滤命中、接口不可用或重试仍重复时使用本地中文短句。</small></div>
    <div class="sample" hidden></div>`}
    ${reportSettings(draft.push)}
    <div class="notice">${icon("shield")}<span>互关列表不可用时，已选互关好友将跳过。单独勾选的私信联系人仍可发送。</span></div>
@@ -803,7 +809,7 @@ async function act(k,v){
  if(k==="preview"){
    if(!draft.text.trim())return note("请先输入文字或插入一言")
    const box=document.querySelector(".sample"),text=draft.text
-   const result=await api("preview",{id,text,peer:draft.ids[0]})
+   const result=await api("preview",{id,text,peer:draft.ids[0],lineFilters:draft.lineFilters,lineMode:draft.lineMode})
    if(box.isConnected&&text===draft.text){
      box.textContent=`${result.local?"本地短句 · ":""}预览（不会发送）\n${result.text}`
      box.hidden=false
@@ -846,6 +852,12 @@ root.oninput=e=>{
    draft.push[key]=t.type==="checkbox"?t.checked:t.value.trim()
    document.querySelector("#pushOptions").hidden=!draft.push.enabled
    change()
+ }
+ if(t.id==="lineMode"){draft.lineMode=t.value;change();return}
+ if(t.dataset.lineFilter){
+   draft.lineFilters=Array.from(root.querySelectorAll("[data-line-filter]:checked"),el=>el.dataset.lineFilter)
+   change()
+   return
  }
  if(["time","text","enable","catchUp","interval","smartSkip"].includes(t.id)){
    if(t.id==="smartSkip"){draft.smartSkip=t.checked;change();return}

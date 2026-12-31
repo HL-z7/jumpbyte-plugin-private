@@ -1789,7 +1789,12 @@ test("一言按日缓存并支持离线短句，计划恢复后不重发，不�
  try{
    const fallback=await getLine(day,async()=>{throw Error()})
    assert.equal(fallback.local,true)
-   for(const hitokoto of ["Hello/world。","中文 mixed","123。","晴天\n你好","[图片]","こんにちは"]) {
+   const read=(hitokoto,rules)=>getLine(day,async()=>({ok:true,json:async()=>({hitokoto})}),rules)
+   for(const text of ["Hello/world。","中文 mixed","123。","こんにちは","안녕"]) assert.equal((await read(text)).text,text)
+   for(const [text,k] of [["hello","letters"],["こんにちは","kana"],["안녕","korean"],["第1天","digits"],["中文 mixed","chinese"]])
+     assert.deepEqual(await read(text,[k]),fallback)
+   assert.equal((await read("Carpe diem",[])).local,false)
+   for(const hitokoto of ["Carpe diem","velut/luna。","晴天\n你好","[图片]","https://example.com"]) {
      assert.deepEqual(await getLine(day,async()=>({ok:true,json:async()=>({hitokoto})})),fallback)
    }
    spark.db.lines={ [id]:{day,text:"Hello/world。",local:false} }
@@ -1804,6 +1809,8 @@ test("一言按日缓存并支持离线短句，计划恢复后不重发，不�
    const cfg={rev:0,time:"00:00",enabled:true,mode:"text",text:"{日期} {昵称} {一言}",ids:[friendUID],interval:8,catchUp:false}
    assert.throws(()=>spark.configure(id,{...cfg,interval:1}))
    assert.throws(()=>spark.configure(id,{...cfg,catchUp:0}))
+   assert.throws(()=>spark.configure(id,{...cfg,lineFilters:["constructor"]}))
+   cfg.lineFilters=["latin","digits"]
    spark.configure(id,cfg)
    const chat=bot.pickFriend(friendUID)
    chat.sendMsg=async m=>{sent.push(m.text);return {server_msg_id:"93"}}
@@ -1822,6 +1829,15 @@ test("一言按日缓存并支持离线短句，计划恢复后不重发，不�
      assert.deepEqual(next.plan(id),spark.plan(id))
      assert.equal((await next.dailyLine(id)).text,"晴朗的一天")
      assert.equal(reads,1)
+     next.plan(id).lineMode="each"
+     const assigned=await Promise.all(["51","52","53","51"].map(peer=>next.dailyLine(id,day,peer)))
+     assert.equal(new Set(assigned.map(a=>a.text)).size,3)
+     assert.equal(assigned[0].text,assigned[3].text)
+     next.plan(id).lineFilters=[]
+     globalThis.fetch=async()=>({ok:true,json:async()=>({hitokoto:"Carpe diem"})})
+     assert.equal((await next.dailyLine(id,day,"51")).text,"Carpe diem")
+     next.plan(id).lineFilters=["latin"]
+     assert.equal((await next.dailyLine(id,day,"51")).local,true)
      delete next.plan(id).catchUp;delete next.plan(id).interval
      assert.equal(next.details(id).plan.catchUp,true)
      assert.equal(next.details(id).plan.interval,3)
