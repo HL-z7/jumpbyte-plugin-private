@@ -1787,7 +1787,12 @@ test("一言按日缓存并支持离线短句，计划恢复后不重发，不�
  const original=globalThis.fetch
  let reads=0
  try{
-   assert.equal((await getLine(day,async()=>{throw Error()})).local,true)
+   const fallback=await getLine(day,async()=>{throw Error()})
+   assert.equal(fallback.local,true)
+   for(const hitokoto of ["Hello/world。","中文 mixed","123。","晴天\n你好","[图片]","こんにちは"]) {
+     assert.deepEqual(await getLine(day,async()=>({ok:true,json:async()=>({hitokoto})})),fallback)
+   }
+   spark.db.lines={ [id]:{day,text:"Hello/world。",local:false} }
    globalThis.fetch=async url=>{
      assert.equal(url,"https://v1.hitokoto.cn/?c=i&c=k&max_length=48")
      reads++

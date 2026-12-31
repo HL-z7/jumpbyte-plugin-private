@@ -39,6 +39,11 @@ const validEmoji = (item, now) => !!(item && cdn(item.url) && (!item.expiry || i
 const defaults = { interval:3, catchUp:true, smartSkip:true }
 const fresh = () => ({ ...defaults, enabled: false, time: "08:30", mode: "emoji", text: "", targets: [], rev: 0 })
 const localLines = ["今天也要记得好好吃饭。","愿今天有件让你开心的小事。","忙里偷闲，吹吹风吧。","新的一天，愿你轻松自在。"]
+// 只校验一言素材，不限制用户自定义模板和昵称。
+const validLine = text => typeof text === "string" && text.length <= 96 &&
+  /\p{Script=Han}/u.test(text) &&
+  !/[^\p{Script=Han}\p{P}\p{Nd}\p{Zs}]/u.test(text) && !/[\[\]]/.test(text)
+
 export async function getLine(day, request=fetch) {
   try {
     const res = await request("https://v1.hitokoto.cn/?c=i&c=k&max_length=48", {
@@ -46,8 +51,7 @@ export async function getLine(day, request=fetch) {
     })
     if (res.ok) {
       const { hitokoto } = await res.json()
-      if (typeof hitokoto==="string" && hitokoto.trim() && hitokoto.length<=96 &&
-          !/[\[\]<>\p{Cc}]/u.test(hitokoto) && !/https?:/i.test(hitokoto))
+      if (validLine(hitokoto))
         return {text:hitokoto.trim(),local:false}
     }
   } catch {}
@@ -95,7 +99,7 @@ export class Spark {
   async dailyLine(id, day=clock().day) {
     this.account(id)
     const saved=this.db.lines?.[id]
-    if (saved?.day===day) return saved
+    if (saved?.day===day && validLine(saved.text)) return saved
     this.fetchingLines ??= new Map()
     if (!this.fetchingLines.has(id)) {
       const task=getLine(day).then(line=>{
