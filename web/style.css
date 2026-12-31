@@ -1147,3 +1147,35 @@ dialog p{overflow-wrap:anywhere;white-space:pre-wrap;max-height:30dvh;overflow:a
 @media(max-width:420px){
   .filters.names button{padding:5px 6px;font-size:12px}
 }
+
+/* 一言配置 */
+.jp-lines{container-type:inline-size;margin:16px 0;padding:14px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff04;font-size:14px}
+.jp-lines .jl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.jp-lines .jl-head>span,.jp-lines small,.jp-lines summary{color:#a9adbf;font-size:12px}
+.jl-modes,.jl-chips{display:grid;gap:8px}
+.jl-modes{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.jl-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+.jp-lines label{position:relative;cursor:pointer;min-width:0;margin:0;display:block}
+.jp-lines label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.jp-lines label>span{display:flex;align-items:center;gap:9px;padding:12px;border-radius:9px;border:1px solid #ffffff12;background:#ffffff08;color:#d7d9e3;white-space:nowrap;transition:background .15s,border-color .15s}
+.jp-lines label:hover>span{background:#ffffff10}
+.jp-lines input:checked+span{background:#fe2c5517;border-color:#ff527780;color:#ff7894}
+.jp-lines input:focus-visible+span{outline:2px solid #57e5e1;outline-offset:2px}
+.jl-modes i{margin-left:auto;border:1px solid #787b8a;border-radius:50%;width:14px;height:14px;flex:none}
+.jl-modes input:checked+span i{background:#ff446c;border-color:#ff446c;box-shadow:inset 0 0 0 3px #382631}
+.jl-modes small{margin-top:3px;font-weight:400}
+.jp-lines .jl-chips label>span{justify-content:center;gap:5px;padding:9px 0;font-size:13px;min-height:38px}
+.jl-chips .ic{display:none;width:14px;height:14px;stroke-width:2.5}
+.jl-chips input:checked+span .ic{display:block}
+.jp-lines details{margin-top:12px}
+.jp-lines summary{cursor:pointer;width:fit-content}
+.jp-lines details small{margin-top:8px;line-height:1.7}
+@container (max-width:390px){
+ .jl-modes .ic{display:none}
+ .jp-lines .jl-modes label>span{padding:10px 8px;gap:4px}
+ .jl-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:270px){
+ .jl-modes{grid-template-columns:1fr}
+ .jl-modes .ic{display:block}
+}

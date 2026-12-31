@@ -508,6 +508,31 @@ async function changeEmojiShare(source){
   root.querySelector("#emojiShare")?.focus({preventScroll:true})
   note("已更新全账号共享设置")
 }
+function lineSettings(plan){
+ const selected=plan.lineFilters??["latin"]
+ const modes=[["same","chat","全员同句","每天共享一句"],["each","user","每人不同","按好友单独取句"]]
+ const rules={latin:"拉丁语",letters:"拉丁字母",kana:"日文假名",korean:"韩文",digits:"数字",chinese:"仅限中文"}
+ return `<div class="jp-lines">
+   <div class="jl-head"><strong>一言分配</strong><span>每日更新</span></div>
+   <div class="jl-modes" role="radiogroup" aria-label="一言分配">
+     ${modes.map(([key,img,title,hint])=>`<label>
+       <input type="radio" name="lineMode" value="${key}" ${(plan.lineMode||"same")===key?"checked":""}>
+       <span>${icon(img)}<span>${title}<small>${hint}</small></span><i></i></span>
+     </label>`).join("")}
+   </div>
+   <div class="jl-head"><strong>一言过滤</strong><span>可多选 · <output>${selected.length?"已选 "+selected.length+" 项":"已关闭"}</output></span></div>
+   <div class="jl-chips" role="group" aria-label="一言过滤">
+     ${Object.entries(rules).map(([key,title])=>`<label>
+       <input type="checkbox" data-line-filter="${key}" ${selected.includes(key)?"checked":""}>
+       <span>${icon("check")}${title}</span>
+     </label>`).join("")}
+   </div>
+   <details><summary>过滤规则与备用短句</summary>
+     <small>仅影响 {一言}。拉丁语按常见短语识别，可能漏判。拉丁字母也会过滤英文。取消全部勾选即可关闭语言过滤。<br>同一好友当天沿用原句。命中过滤、取句失败或重试后仍重复时，使用本地中文短句。</small>
+   </details>
+ </div>`
+}
+
 function fire(a){
   const checked=draft.enabled?"checked":""
   const emoji=draft.mode==="emoji"
@@ -522,13 +547,7 @@ function fire(a){
    ${btn("mode","原生表情","fire",emoji?"on":"",'data-v="emoji"')}${btn("mode","自定义文字","chat",!emoji?"on":"",'data-v="text"')}</div>
    ${emoji?emojiSettings(a):`<textarea maxlength="300" rows="3" id="text" placeholder="例如：早安，{昵称}！{一言}">${esc(draft.text)}</textarea>
    <div class="insert row">${["一言","昵称","日期"].map(x=>`<button data-act="insert" data-v="${x}">＋${x}</button>`).join("")}<button data-act="preview" class="ghost">预览</button></div>
-   <div style="margin:12px 0"><b>一言分配</b>
-    <select id="lineMode" aria-label="一言分配"><option value="same">每天所有好友同一句</option><option value="each" ${draft.lineMode==="each"?"selected":""}>每天每位好友不同</option></select>
-    <div style="margin:12px 0 6px"><b>一言过滤</b> · 可多选</div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:8px">
-     ${Object.entries({latin:"拉丁语（常见短语）",letters:"拉丁字母（含英文）",kana:"日文假名",korean:"韩文",digits:"数字",chinese:"仅保留中文句子"}).map(([k,v])=>`<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-line-filter="${k}" ${(draft.lineFilters??["latin"]).includes(k)?"checked":""}>${v}</label>`).join("")}
-    </div>
-    <small>仅影响 {一言}。默认按常见短语识别拉丁语，可能漏判。全部取消可关闭语言过滤。按好友分配时，同一好友当天沿用原句。过滤命中、接口不可用或重试仍重复时使用本地中文短句。</small></div>
+   ${lineSettings(draft)}
    <div class="sample" hidden></div>`}
    ${reportSettings(draft.push)}
    <div class="notice">${icon("shield")}<span>互关列表不可用时，已选互关好友将跳过。单独勾选的私信联系人仍可发送。</span></div>
@@ -853,9 +872,11 @@ root.oninput=e=>{
    document.querySelector("#pushOptions").hidden=!draft.push.enabled
    change()
  }
- if(t.id==="lineMode"){draft.lineMode=t.value;change();return}
+ if(t.name==="lineMode"&&t.checked){draft.lineMode=t.value;change();return}
  if(t.dataset.lineFilter){
    draft.lineFilters=Array.from(root.querySelectorAll("[data-line-filter]:checked"),el=>el.dataset.lineFilter)
+   const count=draft.lineFilters.length
+   t.closest(".jp-lines").querySelector("output").textContent=count?"已选 "+count+" 项":"已关闭"
    change()
    return
  }
